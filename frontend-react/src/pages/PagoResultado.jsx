@@ -27,3 +27,31 @@ function PagoResultado() {
                 setEstado("TIMEOUT");
                 return;
             }
+            try {
+                const respuesta = await fetch("http://localhost:3000/api/pagos/estado" + referencia, {
+                    headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+                });
+                const datos = await respuesta.json();
+                if (datos.status && datos.status !== "PENDING") {
+                    clearInterval(intervalo);
+                }
+            } catch (error) {
+                console.error("Error al consultar el pago:", error);
+            }
+        }, 3000);
+
+        // Limpieza: si la persona se va de la pagina el reloj se detiene
+        return () => clearInterval(intervalo);
+    }, [referencia]);
+
+    // cuando el pago se aprueba el carrito se vacia
+    useEffect(() => {
+        if (estado === "APPROVED") vaciarCarrito();
+        }, [estado]);
+
+        const mensaje = MENSAJES[estado] || MENSAJES.ERROR;
+
+        return (
+            section className="max-w-md mx-auto text-center flex flex-col items-center gap-5 py-16">
+            <p className="font-mono text-xs uppercase tracking-widest text-gray-400">{estado}</p>
+    }
